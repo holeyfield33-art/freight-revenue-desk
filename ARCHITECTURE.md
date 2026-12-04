@@ -1,5 +1,5 @@
 # FRD-002 — Architecture (design candidate)
-Status: PROPOSED for owner acceptance; no implementation or deployment performed.
+Status: accepted for integration into main by the owner; implementation and deployment not performed or authorized by this merge.
 Baseline design: 45c0f7cf4694be81c50798365508061907550606. Main: dacf5cd33b08e0049772d7827e434325eaef12e8.
 
 ## Runtime
@@ -32,3 +32,6 @@ Public landing/static assets only; all data, inference and mutation routes requi
 
 ## Release gates
 Confirm account/profile entitlement, exact rate/credits, APN eligibility, private source repository/judge access and public URL before submission. Design-only; no runtime claim. Record tests against pinned candidate and independent expected outcomes. Studio reference 9aa7c0197811418e9506541a50a62af1ddbcfa74 (product intent and agent intake); VCSI reference 2b9db9d836d0a112f398740df9b58639ca5ba2ad (evidence contract). No inherited implementation or selector.
+
+## Evolution without MVP expansion
+Keep explicit interfaces between document intake/canonicalization, evidence extraction, deterministic verification/calculation, review and persistence. No plugin framework or second implementation. Original bytes, canonical source records, stable IDs and schema versions must survive reprocessing. An OCR adapter (e.g. Textract, subject to validation) can later emit canonical page text with bounding boxes and confidence; uncertain evidence remains blocked. Do not enable scanned input today. The intake API is the extension point for future authenticated customer uploads, with tenant-scoped presigned URLs, quotas, validation and isolated processing; unrestricted anonymous uploads are not a production goal. For the MVP bind every request to one server-assigned workspace ID, use workspace-prefixed business keys, storage paths and repository access methods, and never trust a client-supplied workspace. This is a single-workspace convention, not production tenant isolation. Future tenant-aware identity/authorization, onboarding, billing, deletion/retention, real-data privacy, per-tenant quota and isolation tests require a separately approved design and migration. Do not promise production readiness or implement these deferred capabilities now.

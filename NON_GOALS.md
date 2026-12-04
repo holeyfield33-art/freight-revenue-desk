@@ -1,6 +1,6 @@
 # NON_GOALS.md
 
-The following are explicitly out of scope for the four-day hackathon implementation and the initial commercial offering:
+The following are explicitly out of scope for the four-day synthetic hackathon implementation; commercial launch needs separate validation and authorization:
 
 - Autonomous collection, dunning emails, or payment processing.
 - Integration with any Transportation Management System (TMS), accounting system, or carrier portal.
@@ -16,3 +16,5 @@ The following are explicitly out of scope for the four-day hackathon implementat
 - Continuous monitoring of open loads or real-time GPS ingestion.
 
 Any feature not required to demonstrate the eight mandatory acceptance scenarios on synthetic data is deferred.
+
+Deferred production capabilities: OCR for scans, controlled authenticated customer uploads, production tenant isolation and onboarding. See ARCHITECTURE.md for extension boundaries; unrestricted anonymous uploads are not a future goal.
