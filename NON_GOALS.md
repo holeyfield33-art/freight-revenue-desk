@@ -15,6 +15,6 @@ The following are explicitly out of scope for the four-day synthetic hackathon i
 - Support for layover, lumper, or other accessorials in the initial release.
 - Continuous monitoring of open loads or real-time GPS ingestion.
 
-Any feature not required to demonstrate the eight mandatory acceptance scenarios on synthetic data is deferred.
+Any feature not required for the ten mandatory acceptance scenarios, FRD-003 fixture variations and cross-cutting checks is deferred. No universal broker policy engine, statutory deadline inference, tracking integration, complex factoring/multi-load allocation or unsupported claim salvage.
 
 Deferred production capabilities: OCR for scans, controlled authenticated customer uploads, production tenant isolation and onboarding. See ARCHITECTURE.md for extension boundaries; unrestricted anonymous uploads are not a future goal.
