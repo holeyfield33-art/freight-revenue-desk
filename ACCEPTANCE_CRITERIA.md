@@ -25,8 +25,8 @@ POD shows departure 12:00; gate log shows departure 13:15. Any disagreement.
 Expected: Status CONFLICT. Both timestamps and sources displayed. No amount calculated. No tolerance applied. Human must resolve or reject.
 
 ### 6. Documented final short payment
-Invoice $1,850. Final payment $1,600. Payment marked final. Rate confirmation contains no deduction explaining the $250 difference. No overlapping detention recovery.  
-Expected: Short-payment recovery candidate of $250. Evidence links to invoice and final payment record. Human review required.
+Verified agreed linehaul $1,850, matching invoice line, final allocated payment $1,600, explicit zero authorized deductions. Payment marked final. No overlapping detention recovery.  
+Expected: Short-payment recovery candidate of $250. Evidence links to agreement, invoice and final payment record. Human review required.
 
 ### 7. Duplicate or overlapping recovery request
 Same load and detention charge type already has an approved or packaged recovery, or a short-payment amount overlaps a detention amount already under review.  
@@ -53,4 +53,26 @@ Expected: Status INSUFFICIENT for short payment. No short-payment candidate. Not
 - Operating-cost figures remain marked unverified until measured.
 
 ## Cross-cutting release checks (not new product features)
-All fixtures specify a cap or explicit no-cap, explicit increment/rounding, currency, complete invoice itemization, normalized offset-aware timestamps, and settlement/deduction evidence where applicable; omitted fields are deliberate negative controls. CLEAR requires both charge types resolved, not merely zero detention. Test unsupported terms, negative duration, missing appointment, duplicate/conflicting evidence, wrong-load citation, literal quote with wrong normalized value, explicit zero vs missing, authorized deduction, billed-but-unpaid detention overlap, duplicate requests and concurrent approval, stale review version, unauthorized API calls, and model failure/timeout. Verify export contains only approved positive candidates, fixture reruns do not inflate totals, and public routes cannot trigger inference. A single failed mandatory check blocks demo readiness. Model repeatability is measured separately from deterministic calculation repeatability. Independent expected values must be frozen before running the candidate.
+All positive detention fixtures specify complete governing agreement, explicit applicable conditions (or explicit no additional conditions), condition evidence, fixed synthetic evaluation_as_of, a cap or explicit no-cap, explicit increment/rounding, currency, complete invoice itemization, normalized offset-aware timestamps, and agreed compensation and allocated settlement/deduction evidence where applicable; omitted fields are deliberate negative controls. CLEAR requires both charge types resolved, not merely zero detention. Test unsupported terms, negative duration, missing appointment, duplicate/conflicting evidence, wrong-load citation, literal quote with wrong normalized value, explicit zero vs missing, authorized deduction, billed-but-unpaid detention overlap, duplicate requests and concurrent approval, stale review version, unauthorized API calls, and model failure/timeout. Verify export contains only approved positive candidates, fixture reruns do not inflate totals, and public routes cannot trigger inference. A single failed mandatory check blocks demo readiness. Model repeatability is measured separately from deterministic calculation repeatability. Independent expected values must be frozen before running the candidate.
+
+## FRD-003 supplementary fixture variations (same workflows)
+All examples synthetic and otherwise valid unless stated. Freeze exact independent oracles before implementation. Each blocked finding has null amount, is not exportable and cannot be approved by rationale alone.
+| ID | Variation | Expected |
+|---|---|---|
+| E01 | Required notice missing | INSUFFICIENT; NOTICE_MISSING |
+| E02 | Notice required by 10:00 UTC, sent 10:01 | UNVERIFIED; eligibility NOT_MET; CONDITION_NOT_MET |
+| E03 | Written approval required but absent | INSUFFICIENT |
+| E04 | Governing confirmation and incorporated terms conflict | CONFLICT |
+| E05 | Increment stated, rounding direction absent | INSUFFICIENT |
+| E06 | Same departure instant 12:00-05:00 and 17:00Z, otherwise scenario 2 | CANDIDATE $180; no false conflict |
+| E07 | Agreed and billed $2,000, authorized $40 fee, final allocated $1,960 | CLEAR short pay $0 |
+| E08 | Agreed $2,000, invoice $2,200, final $1,960, authorized $40 | CONFLICT; agreed/billed mismatch; null |
+| E09 | Factor deduction unclear or multi-load allocation ambiguous | UNVERIFIED |
+| E10 | Explicit filing cutoff elapsed before fixed evaluation_as_of; no prior submission | UNVERIFIED; NOT_MET; CONDITION_NOT_MET |
+| E11 | $180 eligible detention, $60 billed, $60 unpaid in verified final settlement | $120 unbilled and $60 billed short pay only if disjoint allocation proved; otherwise OVERLAP and null |
+| E12 | Driver-written times expressly permitted and verified, other conditions met | Same supported amount as matched fixture |
+| E13 | Governing terms incomplete or unknown tracking requirement | UNVERIFIED |
+| E14 | Supported on-time arrival requirement missed | UNVERIFIED; NOT_MET; CONDITION_NOT_MET |
+| E15 | Required signed proof missing | INSUFFICIENT |
+| E16 | Invoice/payment match but agreed compensation absent | INSUFFICIENT; cannot label CLEAR |
+Measure model field/evidence accuracy against independent fixture labels, false positive candidates, blocked counts by reason, deterministic repeatability, operator review minutes and cost/usage per load. Report sample size/scope. Synthetic outcomes cannot establish real collection, real document accuracy or buyer demand.
