@@ -1,39 +1,9 @@
-# IMPLEMENTATION_PLAN.md
+# FRD-002 — Four-day implementation plan (proposed)
+No app code or resources until owner accepts design; work on feature branch from accepted design. One SAM stack, Python 3.12, vanilla UI, pinned dependencies (boto3 compatible with Converse structured output, pypdf if supporting text PDFs). No new product features.
 
-Four-day sequence. Implementation not authorized until this design is accepted. All work on feature branches; no merge to main until review.
+Day 1: check APN and AWS access separately; verify AWS model profile, Marketplace charges/credits, and approved spend before first live synthetic invocation. Freeze independent fixture oracles, exact scope and baseline. Implement pure typed extraction verification and deterministic calculation, offline tests for all mandatory cases and negative controls. No live success claim from mock tests.
+Day 2: implement bounded async worker and SAM infrastructure, private S3, DynamoDB conditional state/dedup, auth and budgets. Deploy only with authorization; perform tiny real Bedrock structured-output smoke test, verify source comparison and record actual output/usage/latency. If access or output compatibility fails, report blocker, no silent mock substitution.
+Day 3: minimal same-origin UI and API, review and export, public synthetic landing + authorized judge workflow. Test request retry, stale review, conflicting evidence, unauthorized routes, pending job failure and export. No live customer data.
+Day 4: independently rerun frozen fixtures on pinned deployed candidate, compare deterministic outputs, measure model extraction accuracy and actual usage, record raw evidence, environment, commit, command, exit status, expected/observed and limitations. Fix only demonstrated blockers and retest. Deliver public URL, HLD/diagram, private repo access and demo script/video preparation. Teardown instructions.
 
-## Day 1 — Foundation & Extraction
-- Deploy minimal CDK/SAM: S3 bucket, DynamoDB table, Lambda stubs, API Gateway, IAM.
-- Implement Bedrock structured extraction Lambda with Claude Haiku 5.5, strict schema requiring source snippets.
-- Unit tests for schema validation and null-on-missing behavior.
-- Acceptance: fixture for missing rate returns INSUFFICIENT with no invented value.
-
-## Day 2 — Verification & Deterministic Calculation
-- Implement verification (snippet/hash match).
-- Implement calculation function covering free time, increment/rounding, cap, previously billed subtraction, short-payment finality, overlap/duplicate detection.
-- Pure unit tests with synthetic fixtures for all 10 acceptance scenarios.
-- Independent retest: second run of same fixtures produces identical outputs.
-
-## Day 3 — Review API & Minimal UI
-- API endpoints for list/detail/disposition.
-- Static browser UI: load list, detail with evidence snippets and calc breakdown, disposition form.
-- End-to-end test of upload → extract → calculate → review on synthetic data.
-- Acceptance: human disposition required; no auto-package.
-
-## Day 4 — Fixtures, Audit, Demo & Measurement
-- Complete fixture suite covering all mandatory scenarios (including corrected cap, previously billed, pending payment, overlap).
-- Audit log verification.
-- Measure actual Bedrock token cost on demo dataset; update cost estimates from unverified to measured.
-- Demo script and independent test-and-retest of full suite.
-- Final review package.
-
-## Verification Approach
-
-- Every acceptance scenario has a fixture with expected status, amounts, and evidence links.
-- Tests are executable (pytest or equivalent) and re-run independently.
-- Evidence contract: no calculation without verified source snippets; all costs marked unverified until measured.
-- No new product features beyond approved amendments.
-
-## Non-Implementation
-
-No cloud provisioning, application code, or merge to main under this design phase.
+Use stdlib unittest or equivalent; separate unit, stubbed integration, and actual Bedrock/deployed E2E statuses. All mandatory outcomes and cross-cutting release checks must pass; not-run is not pass. Demonstration should show a supported charge, blocked missing evidence, and approved export within three minutes. No commercial ROI claim without buyer evidence. Exact AWS pricing and account access remain unresolved until observed.

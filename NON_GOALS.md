@@ -10,7 +10,7 @@ The following are explicitly out of scope for the four-day hackathon implementat
 - Multi-tenant billing, complex role-based access, or white-label branding.
 - Advanced analytics, predictive models, or trend reporting.
 - Mobile applications or native clients.
-- OCR pipelines beyond what Amazon Bedrock provides for the synthetic text/PDF packages.
+- OCR and scanned/image-only PDF support. Synthetic text and text-layer PDF only; unsupported documents return an explicit block.
 - Automated legal or contractual interpretation beyond extraction of explicitly stated fields.
 - Support for layover, lumper, or other accessorials in the initial release.
 - Continuous monitoring of open loads or real-time GPS ingestion.

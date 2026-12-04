@@ -24,7 +24,7 @@ Single-page review desk sufficient for the managed-service operator and the cust
 ### Constraints
 - No dashboards, charts, or analytics beyond the list and status counts.
 - No document editor. Upload only.
-- No multi-user collaboration features beyond basic auth.
+- No multi-user collaboration. Public landing with synthetic sample; authenticated judge/operator workflow via named-principal authorization defined in ARCHITECTURE.md.
 - Responsive enough for laptop use by a dispatcher; mobile not required.
 
 The UI exists only to support human review of evidence-backed candidates. It does not initiate collection or communicate with external parties.

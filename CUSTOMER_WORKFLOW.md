@@ -13,7 +13,7 @@ Result: recoverable detention and short payments are left uncollected because th
 
 ## Proposed customer workflow
 
-1. Customer (or managed-service operator) uploads a completed-load package of synthetic or real documents into Freight Revenue Desk.
+1. Customer (or managed-service operator) uploads a completed-load package of synthetic documents only into Freight Revenue Desk.
 2. System stores the package and invokes Amazon Bedrock to extract only explicitly present contractual and timestamp fields, linking each extraction to source evidence.
 3. Deterministic engine calculates supported detention or short-payment amounts, or marks the load INSUFFICIENT / CONFLICT / DUPLICATE.
 4. Operator or customer reviews each candidate in the minimal UI: sees extracted fields, source snippets, calculation breakdown (or explicit block reason), and prior dispositions.

@@ -1,20 +1,8 @@
-# HLD.md
+# FRD-002 — High-level design
+Proposed, synthetic-only hackathon application. Independent dispatch operators submit completed-load packages; the desk identifies potential supported unpaid detention and documented final short payments, presents evidence, and exports approved positive candidates for customer-led recovery. No collection guarantee.
 
-## High-Level Design
+Browser -> API Gateway HTTP API -> API Lambda -> private S3 / DynamoDB. API asynchronously invokes a bounded worker Lambda; worker invokes Bedrock Converse, verifies source facts, performs deterministic calculation, and stores result. Lambda authorizer protects all review/data/inference routes. Public landing is non-mutating. One Python codebase, SAM deployment and vanilla UI. See ARCHITECTURE.md for exact boundaries and model profile, DATA_CONTRACT.md for financial/state semantics and API_SPEC.md for endpoints.
 
-Freight Revenue Desk is a minimal managed-service application that processes synthetic completed-load packages, extracts contractual evidence with Amazon Bedrock, calculates supported recovery amounts deterministically, and presents them for mandatory human review.
+The model proposes facts, never money or approval. Verification is limited to supported synthetic document layouts and explicit clauses. Missing, conflicting or unsupported terms block affected findings. Human decisions are bound to a calculation version; no automatic external action. Audit records are application-append-only, not immutable or independently attested.
 
-### Components
-
-1. **Document Store (S3)** — Stores synthetic rate confirmations, POD/gate logs, invoices, and payment records. Content-addressed by SHA-256 hash.
-2. **Extraction Service (Lambda + Bedrock)** — Invokes Claude Haiku 5.5 (or equivalent) with structured JSON schema output to extract only explicitly present fields and source snippets.
-3. **Verification & Calculation Service (Lambda)** — Verifies extractions against source snippets/hashes, applies deterministic detention and short-payment rules, detects duplicates/overlaps, and produces recovery candidates or explicit block statuses.
-4. **State Store (DynamoDB)** — Stores load packages, extraction results, verification status, calculation outputs, review decisions, and audit events.
-5. **Review API (API Gateway + Lambda)** — REST endpoints for upload, list, detail, disposition, and package export.
-6. **Minimal Browser UI** — Single-page review desk consuming the API. No framework beyond vanilla HTML/JS or minimal static hosting.
-
-### Flow
-
-Upload → S3 store + hash → Bedrock structured extraction → Verify against source → Deterministic calculate (or block) → Store candidate → Human review disposition → Recovery package export.
-
-All paths preserve evidence links. No autonomous external actions.
+Success: mandatory fixtures and cross-cutting controls pass against pinned deployment; report actual token usage, costs, review time and limitations. Buyer demand and service margins remain hypotheses. No resources provisioned during design.

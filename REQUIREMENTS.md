@@ -23,12 +23,12 @@ Required for a recoverable detention candidate:
 - Rate confirmation containing free time, detention rate, clock-start rule, and explicit billing increment/rounding rule.
 - Arrival and departure timestamps from a single consistent source (POD, gate log, or equivalent). Any disagreement between sources is CONFLICT with no tolerance applied.
 - Load identifier.
-- Any previously billed detention amount, if present.
+- Complete synthetic invoice itemization proving the previously billed detention amount, including explicit zero. Missing or ambiguous billing evidence blocks the detention calculation. An explicit no-cap clause or a verified numeric per-stop cap is required. Other cap types, fee conditions, multiple stops, and ambiguous terms are unsupported.
 
 Required for a short-payment candidate:
 - Invoiced amount and final paid amount for the same load.
 - Evidence that the payment is final (not pending or partial).
-- Evidence that the difference is not explained by a contractual deduction already present in the rate confirmation or by previously billed accessorials.
+- Complete invoice and final settlement itemization, including explicitly documented authorized deductions (or explicit zero), matched by carrier/load/charge identity. Unexplained allocation or overlap blocks packaging.
 
 All documents are synthetic. No live TMS, carrier system, or real customer data connections. Demonstration uses only synthetic fixtures.
 
@@ -57,7 +57,7 @@ Every proposed recovery amount, including zero-dollar “no recovery” findings
 
 ## 7. AWS service requirements (minimal)
 
-- Amazon Bedrock: runtime structured extraction (JSON schema) and evidence classification from document text/PDF. Preferred model: Claude Haiku 5.5 or equivalent with structured outputs and document input support.
+- Amazon Bedrock: runtime structured extraction (JSON schema) and evidence classification from document text/PDF. Preferred model: Claude Haiku 5.5, via the pinned Converse inference profile in ARCHITECTURE.md. Use canonical synthetic text (including text-layer PDFs); scanned PDFs are unsupported.
 - Amazon S3: synthetic document storage with content hashes.
 - AWS Lambda: deterministic calculation, verification, duplicate/overlap detection, and orchestration.
 - Amazon DynamoDB: load packages, extraction results, verification status, review decisions, and audit log.
@@ -69,4 +69,4 @@ Every proposed recovery amount, including zero-dollar “no recovery” findings
 All operating-cost figures are unverified estimates until measured on the actual implementation and synthetic workload.
 
 Hackathon / demonstration: expected low single-digit dollars for the full demo dataset (unverified).
-Small production volume (200 loads/month, ~4 documents each, Claude Haiku-class extraction): expected tens of dollars per month including Bedrock tokens, Lambda, DynamoDB, and S3 (unverified). Costs scale with document volume. Batch inference may reduce Bedrock cost if latency is acceptable for the managed desk.
+Small production volume (200 loads/month, ~4 documents each, Claude Haiku-class extraction): expected tens of dollars per month including Bedrock tokens, Lambda, DynamoDB, and S3 (unverified). Measure actual token counts, request charges and infrastructure usage; do not assume linear total costs or batch availability. Human review labor is a separate commercial cost.

@@ -1,55 +1,11 @@
-# DATA_CONTRACT.md
+# FRD-002 — Data and calculation contract
+Schema version 1; synthetic USD single-stop packages only. Separate server-generated package_id and stable business key (carrier_id, broker_id, load_ref). Normalize and validate identity; do not collapse different carriers with the same load reference. Revisions are immutable snapshots. Documents: id, type, private S3 key, original SHA-256, canonical page text hash, media type. Extraction: model profile, schema/prompt version, raw structured output, token usage, each typed candidate field with document ID, page, span, literal source, verification result and reason. Verified fields are a distinct server-generated record.
 
-## Core Entities
+## Financial rules
+Use integer cents and integer elapsed minutes (offset-aware ISO-8601 timestamps, normalize to UTC; require minute precision, explicit date and offset; compare like events). Reject malformed/negative amounts and departure before clock start; arrival/appointment/later-of rules only, require appointment when relevant. Dwell = departure minus explicit clock start; eligible minutes = max(0,dwell-free_minutes). Increment positive integer minutes and explicit UP/DOWN/NEAREST_HALF_UP or EXACT rule; round eligible minutes to units per stated contract, EXACT uses actual eligible minutes. Unsupported wording blocks. Compute exact rational rate_cents_per_hour * billable_minutes / 60; require integral cents or explicitly stated cent rounding, otherwise block. Cap must be verified numeric single-stop cap or explicit NO_CAP; capped = min(uncapped,cap) or uncapped. Proposed detention = max(0,capped - invoiced_detention_cents). Missing itemization is not zero. A previously billed amount higher than capped is reviewable as unsupported/CONFLICT, not negative recovery.
+Short payment requires same-load complete invoice and final settlement itemization, explicit finality and authorized deductions. For supported nonnegative values: max(0,invoice_total - authorized_deductions - final_paid_total). Pending/partial/ambiguous allocation blocks. Separate already-billed unpaid amount from unbilled detention; if disjoint charge identity cannot be established, mark OVERLAP and withhold affected positive totals. No sum of ambiguous candidates. No extra accessorial calculation. Every input must be verified against source and relevant context; no default cap/rate/zero/deduction.
 
-### LoadPackage
-- load_id (string, PK)
-- documents: list of {doc_id, type, s3_key, sha256, uploaded_at}
-- status: CLEAR | CANDIDATE | INSUFFICIENT | CONFLICT | DUPLICATE | OVERLAP | UNVERIFIED | PENDING_REVIEW | APPROVED | REJECTED
-- created_at, updated_at
+## States
+Processing: RECEIVED | PROCESSING | COMPLETE | FAILED. Finding per charge type: CLEAR | CANDIDATE | INSUFFICIENT | CONFLICT | DUPLICATE | OVERLAP | UNVERIFIED. Review: PENDING | APPROVED | REJECTED | MORE_EVIDENCE | PACKAGED. Load summary CLEAR only if both findings resolve to zero. Any unresolved finding remains visible; approval allowed only for current supported positive candidates (zero can be acknowledged separately); cannot approve blocked findings. Re-upload creates version, invalidates stale review, preserves previous events. Request-more-evidence creates no amount. Positive export requires APPROVED/PACKAGED current calculation, stable claim identity and version. Repeated exports reference the same immutable package ID; do not create a new recovery claim. Duplicate claims are reserved with DynamoDB conditional/transactional writes (business key + charge type), including simultaneous submissions; no new claim on retries. Review record includes authenticated principal, version, timestamp, rationale; reject stale or repeated conflicting transitions. No automatic payment/collection.
 
-### ExtractionResult
-- extraction_id
-- load_id
-- model_id
-- raw_output (JSON conforming to schema)
-- fields: {free_time_hours, detention_rate_usd, clock_start_rule, billing_increment, rounding_rule, contractual_cap_usd, previously_billed_detention_usd, invoice_amount, final_paid_amount, payment_final: bool, ...}
-- each field: {value, source_snippet, source_doc_id, verified: bool}
-- verified_at
-
-### CalculationResult
-- calc_id
-- load_id
-- status
-- uncapped_amount
-- capped_amount
-- previously_billed
-- proposed_recovery
-- short_payment_amount
-- block_reason
-- evidence_links
-- calculated_at
-
-### ReviewDecision
-- decision_id
-- load_id
-- disposition: APPROVED | REJECTED | MORE_EVIDENCE
-- rationale
-- reviewer
-- timestamp
-
-### AuditEvent
-- event_id
-- load_id
-- type: UPLOAD | EXTRACT | VERIFY | CALCULATE | REVIEW | PACKAGE
-- payload
-- timestamp
-
-All monetary amounts in USD cents or decimal with explicit currency. All timestamps ISO-8601. Document hashes SHA-256. No PII in synthetic fixtures.
-
-## Calculation Invariants
-
-- proposed_recovery ≤ capped_amount ≤ uncapped_amount
-- proposed_recovery = max(0, capped_amount - previously_billed) for detention
-- No overlapping positive recovery amounts on the same load without explicit separation and human acknowledgment
-- Every non-null field has a verified source_snippet
+DynamoDB one table with typed PK/SK records for load, revisions, findings, dedup reservations, job, package and event. Avoid storing PDFs or oversized model outputs in DynamoDB; store bounded large artifacts in private S3 with hashes; metadata and links in table. Transactional conditional state/audit writes; event records append-only by application convention, not tamper proof. Track source, calculation version and evidence completeness. All money integer cents throughout JSON/API; timestamps explicit offsets; no float arithmetic.

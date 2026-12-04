@@ -1,81 +1,34 @@
-# ARCHITECTURE.md
+# FRD-002 — Architecture (design candidate)
+Status: PROPOSED for owner acceptance; no implementation or deployment performed.
+Baseline design: 45c0f7cf4694be81c50798365508061907550606. Main: dacf5cd33b08e0049772d7827e434325eaef12e8.
 
-## System Architecture
-
+## Runtime
 ```mermaid
-graph TD
-    A[Browser UI] -->|HTTPS| B[API Gateway]
-    B --> C[Lambda: API / Orchestration]
-    C --> D[S3: Document Store]
-    C --> E[DynamoDB: State & Audit]
-    C --> F[Lambda: Extraction]
-    F --> G[Amazon Bedrock<br/>Claude Haiku 5.5<br/>Structured Outputs]
-    C --> H[Lambda: Verification & Calculation]
-    H --> E
-    H --> D
+flowchart TD
+  U[Browser: public demo page / authenticated review] --> G[API Gateway HTTP API]
+  G --> A[API Lambda]
+  G -. protected routes .-> Z[Lambda authorizer]
+  A --> S[S3 private document store]
+  A --> D[DynamoDB state and event records]
+  A -->|async invoke| W[Worker Lambda]
+  W --> B[Bedrock Runtime Converse]
+  W --> S
+  W --> D
 ```
+One Python 3.12 codebase, two application handlers and a small authorizer handler, vanilla HTML/CSS/JS served by API Lambda (same origin). AWS SAM template; no CloudFront, Step Functions, vector store, separate frontend framework or TMS. Keep S3 private. Public landing shows synthetic demo sample only; judge/operator credentials unlock the working workflow. Confirm judge access arrangements before deployment.
 
-## Bedrock Model Selection
+## Model and source verification
+Preferred source region us-east-1, profile global.anthropic.claude-haiku-5-5, bedrock-runtime Converse with structured output (outputConfig.textFormat; verify actual SDK request shape and supported schema with first authenticated smoke invocation). Base model ID is not the selected on-demand runtime profile. Use standard on-demand only; no batch assumption. Synthetic text is suitable for global routing. No real documents. AWS model card: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html ; structured output: https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html . Exact AWS Marketplace rate and credit coverage must be checked in account before paid tests; cost unverified. Cap input size, output tokens, inference attempts and worker concurrency; record usage and actual selected model. No model fallback without an explicit recorded configuration change.
 
-**Model**: `anthropic.claude-haiku-5-5` (or current Haiku-class equivalent with structured outputs).
+Accept UTF-8 text and text-layer PDF only, 4 documents, <=256 KiB each, <=1 MiB total; reject image-only, encrypted or unreadable PDF. Pin pypdf if PDF support is included; no OCR. Store original bytes and canonical page text with independent hashes. Bedrock proposes typed values, document IDs, page and literal source spans (null for unknown). No tools or side effects. Deterministic verifier checks exact span, document/page/field relevance, independently parses supported literal syntax to typed value, and cross-checks all relevant sections of supported fixtures for competing values, identity and completeness. A quote match alone is insufficient; unrecognized clauses, conditions, unsupported format, extraction disagreement, or uncertain absence blocks the affected candidate. Do not use model confidence as proof. Fixture grammar is deliberately bounded; no general contract-understanding claim.
 
-- **Availability**: Generally available on bedrock-runtime in commercial regions.
-- **Document input**: Supports text and PDF via Converse / Messages API.
-- **Structured output**: Native JSON schema constrained generation (output_config.format or equivalent). Responses conform to defined schema without post-processing.
-- **Pricing**: Approximately $0.10–$0.11 per 1M input tokens / $0.50–$0.55 per 1M output tokens (global endpoint, unverified until measured). Batch inference available for further reduction.
+## Processing and state
+POST /loads creates versioned job and persists original documents; respond 202 without waiting on inference. API invokes worker asynchronously; dispatch failure sets explicit retryable failure. Worker claims job via conditional state transition, validates documents, calls model, verifies fields, calculates and persists an atomic result/audit event. Duplicate delivery is idempotent; expired processing lease becomes explicit failure, bounded retries only; no silent hang. Browser polls GET /loads/{id}. API response never waits for Bedrock. Worker timeout and concurrency capped; no open inference endpoint.
 
-Extraction prompt supplies document text/PDF bytes and a strict schema requiring source snippets for every field. Missing fields are returned as null; the model is instructed never to invent values.
+Use separate processing, finding and review states per DATA_CONTRACT. Candidate identity includes carrier, broker, load reference and charge type; separate detention and short-payment findings, conservative overlap block until itemized disjoint evidence. Transactional conditional writes prevent duplicate approval/export and stale-review races. Append-only application event records, not tamper-proof or immutable storage. Reviewer identity comes from authenticated context, not request payload.
 
-## Calculation Contract
+## Access and operations
+Public landing/static assets only; all data, inference and mutation routes require Lambda authorizer. API Gateway usage-plan keys are not authentication (https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html). Operator/judge high-entropy tokens mapped to named principals, only hashes provisioned outside source via protected deployment parameters; constant-time comparison, no auth caching, never log credentials, browser keeps token in memory. No secret in JS bundle. Separate least-privilege IAM roles and S3 prefix permissions; server validates content size/type and synthetic fixture designation; no external customer data accepted. Public landing cannot invoke Bedrock. Set request throttles, reserved worker concurrency, daily request cap, short log retention and teardown plan; monitor AWS budget (alert, not hard cap). A publicly reachable synthetic demo is not a production multi-tenant service.
 
-Pure function in Lambda:
-
-```
-calculate(verified_extraction, timestamps) → {status, uncapped_amount, capped_amount, previously_billed, proposed_recovery, evidence_links, block_reason}
-```
-
-- Applies free time, rate, increment, rounding, and cap only when all are present and verified.
-- Subtracts previously billed detention after cap.
-- Detects overlap with short-payment candidates.
-- Returns explicit status: CLEAR | CANDIDATE | INSUFFICIENT | CONFLICT | DUPLICATE | OVERLAP | UNVERIFIED.
-
-## Data Schema
-
-See DATA_CONTRACT.md.
-
-## API Endpoints
-
-See API_SPEC.md.
-
-## Review State Transitions
-
-- PENDING_REVIEW → APPROVED | REJECTED | MORE_EVIDENCE
-- APPROVED → PACKAGED
-- All transitions recorded with reviewer, timestamp, rationale.
-
-## Error Handling
-
-- Bedrock failure or schema violation → UNVERIFIED / extraction_failed; no calculation.
-- Missing required field → INSUFFICIENT.
-- Any timestamp disagreement → CONFLICT.
-- Duplicate load+type → DUPLICATE.
-- All errors return structured response with evidence context; never silent failure or invented data.
-
-## Fixture Format
-
-JSON fixtures under `fixtures/` containing synthetic document texts, expected extractions, and expected calculation outcomes for each acceptance scenario. Used by unit and end-to-end tests.
-
-## Deployment Method
-
-Single CDK or SAM template (or console for four-day demo) deploying API Gateway, Lambdas, DynamoDB table, S3 bucket, and IAM roles. Static UI hosted on S3 + CloudFront or API Gateway static, or local for demo. One codebase: Python Lambdas + static HTML/JS.
-
-## Minimum Application Access Controls
-
-- IAM least privilege for Lambdas (S3 read/write on prefix, DynamoDB, Bedrock invoke).
-- API Gateway with IAM or simple API key / Cognito basic auth for demo.
-- No public unauthenticated write. Documents private in S3.
-- Audit log immutable (append-only DynamoDB or S3).
-
-## Dependencies
-
-Minimal: boto3, standard library. No external TMS, no Aletheia components, no heavy frameworks.
+## Release gates
+Confirm account/profile entitlement, exact rate/credits, APN eligibility, private source repository/judge access and public URL before submission. Design-only; no runtime claim. Record tests against pinned candidate and independent expected outcomes. Studio reference 9aa7c0197811418e9506541a50a62af1ddbcfa74 (product intent and agent intake); VCSI reference 2b9db9d836d0a112f398740df9b58639ca5ba2ad (evidence contract). No inherited implementation or selector.
