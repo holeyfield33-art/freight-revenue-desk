@@ -53,7 +53,7 @@ All documents are synthetic. No live TMS, carrier system, or real customer data 
 
 ## 6. Human review requirements
 
-Every proposed recovery amount, including zero-dollar “no recovery” findings on reviewed loads, requires explicit human disposition (approve, reject, or request more evidence) before it is included in a customer recovery package. The system records the reviewer, timestamp, and rationale.
+Every positive proposed recovery amount requires explicit human approval before it can be packaged; zero-dollar findings may be acknowledged separately, and blocked findings may be rejected or returned for more evidence. Only supported positive current-version approvals are exportable. The system records the reviewer, timestamp, and rationale.
 
 ## 7. AWS service requirements (minimal)
 

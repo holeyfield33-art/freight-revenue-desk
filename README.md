@@ -16,4 +16,4 @@ Identifies documented unpaid detention charges and short payments from completed
 - [NON_GOALS.md](NON_GOALS.md)
 - [COMMERCIAL_MODEL.md](COMMERCIAL_MODEL.md)
 
-Implementation is not authorized. Synthetic demonstration data only. Amazon Bedrock performs a meaningful runtime function. Financial calculations are deterministic. Human review is mandatory.
+Design candidate only; implementation is not authorized until owner acceptance. See [architecture](ARCHITECTURE.md), [high-level design](HLD.md), [data contract](DATA_CONTRACT.md), [API](API_SPEC.md) and [implementation plan](IMPLEMENTATION_PLAN.md). Synthetic demonstration data only. Amazon Bedrock performs a meaningful runtime function. Financial calculations are deterministic. Human review is mandatory.
