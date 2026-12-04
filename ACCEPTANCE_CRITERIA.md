@@ -64,12 +64,13 @@ All examples synthetic and otherwise valid unless stated. Freeze exact independe
 | E03 | Written approval required but absent | INSUFFICIENT |
 | E04 | Governing confirmation and incorporated terms conflict | CONFLICT |
 | E05 | Increment stated, rounding direction absent | INSUFFICIENT |
-| E06 | Same departure instant 12:00-05:00 and 17:00Z, otherwise scenario 2 | CANDIDATE $180; no false conflict |
+| E06 | Scenario 2 arrival 08:00-05:00; same departure instant 12:30-05:00 and 17:30Z on same date | CANDIDATE $180; no false conflict |
 | E07 | Agreed and billed $2,000, authorized $40 fee, final allocated $1,960 | CLEAR short pay $0 |
 | E08 | Agreed $2,000, invoice $2,200, final $1,960, authorized $40 | CONFLICT; agreed/billed mismatch; null |
 | E09 | Factor deduction unclear or multi-load allocation ambiguous | UNVERIFIED |
 | E10 | Explicit filing cutoff elapsed before fixed evaluation_as_of; no prior submission | UNVERIFIED; NOT_MET; CONDITION_NOT_MET |
-| E11 | $180 eligible detention, $60 billed, $60 unpaid in verified final settlement | $120 unbilled and $60 billed short pay only if disjoint allocation proved; otherwise OVERLAP and null |
+| E11a | $180 eligible detention, $60 billed, $60 unpaid in verified final settlement with disjoint allocation | $120 unbilled and $60 billed short pay |
+| E11b | Same amounts but allocation cannot distinguish billed from unbilled recovery | OVERLAP; null affected amounts |
 | E12 | Driver-written times expressly permitted and verified, other conditions met | Same supported amount as matched fixture |
 | E13 | Governing terms incomplete or unknown tracking requirement | UNVERIFIED |
 | E14 | Supported on-time arrival requirement missed | UNVERIFIED; NOT_MET; CONDITION_NOT_MET |
